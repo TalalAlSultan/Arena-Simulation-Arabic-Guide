@@ -49,7 +49,7 @@
 
 ## 2. فحص البرامج المثبتة
 
-### الأمر الأول: فتح قائمة البرامج (CMD أو Run)
+### الأمر الأول: فتح قائمة البرامج للفحص البصري (CMD أو Run)
 
 </div>
 
@@ -59,20 +59,41 @@ appwiz.cpl
 
 <div align="right" dir="rtl">
 
-**شكل النتيجة المتوقع (مثال):**
+**النتيجة الفعلية المتوقعة:** يفتح الأمر نافذة رسومية بعنوان **Programs and Features** في لوحة التحكم (Control Panel)، وتظهر فيها عبارة **Uninstall or change a program** وقائمة البرامج المثبتة على الجهاز.
+
+وجود عبارة Uninstall في عنوان الصفحة طبيعي؛ لا يبدأ الأمر بإزالة أي برنامج. لا يطبع الأمر قائمة نصية داخل CMD، ويمكن إغلاق النافذة دون أي تغيير.
+
+للفحص البصري، اكتب Arena في مربع البحث أعلى النافذة، ثم تحقق من الاسم والإصدار والناشر. في هذه المرحلة لا تضغط Uninstall.
+
+### بديل: فحص البرامج وعرض النتائج النصية داخل CMD
+
+إذا كنت تريد ظهور أسماء Arena والمكونات المرتبطة مباشرة في نافذة الأوامر، انسخ السطر التالي كاملًا في CMD:
 
 </div>
 
-~~~text
-Programs and Features
-  Arena ...                       17...
-  FactoryTalk Activation Manager  ...
-  Microsoft Visual C++ ...         ...
+~~~cmd
+powershell -NoProfile -Command "Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|CodeMeter' } | Select-Object DisplayName,DisplayVersion,Publisher | Format-Table -AutoSize"
 ~~~
 
 <div align="right" dir="rtl">
 
-افتح القائمة وسجل اسم Arena وإصداره، وأسماء المكونات التي ثبتها لغرض المقرر. قد لا تكون جميع المكونات في المثال موجودة.
+**مثال توضيحي لشكل الإخراج النصي (قد تختلف الأسماء والإصدارات حسب الجهاز):**
+
+</div>
+
+~~~text
+DisplayName                       DisplayVersion  Publisher
+-----------                       --------------  ---------
+Arena 17.00.01 (64 Bit)             17.00.01        Rockwell Automation, Inc.
+FactoryTalk Activation Manager     5.02.00         Rockwell Automation, Inc.
+FactoryTalk Diagnostics            6.50.00         Rockwell Automation, Inc.
+FactoryTalk Updater Agent          4.20.01         Rockwell Automation, Inc.
+CodeMeter Runtime Kit              8.20a           WIBU-SYSTEMS AG
+~~~
+
+<div align="right" dir="rtl">
+
+هذا الأمر للفحص فقط. لا يحذف أي برنامج، ولا يعني ظهور أحد المكونات أنه خاص بـ Arena وحده. إذا كنت تستخدم PowerShell مباشرة، انتقل إلى الأمر الثاني التالي.
 
 ### الأمر الثاني: جرد Arena والمكونات المرتبطة (PowerShell)
 
