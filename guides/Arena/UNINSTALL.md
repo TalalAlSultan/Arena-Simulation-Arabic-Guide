@@ -39,7 +39,7 @@
 - إن أمكن، أنشئ نقطة استعادة للنظام: Start → Create a restore point → System Protection → Create. نقطة الاستعادة ليست بديلًا عن نسخ المشاريع.
 - إذا كنت تستخدم ترخيصًا مدفوعًا أو جامعيًا، لا تحذف ملفات التفعيل يدويًا. راجع الخطوة الثالثة.
 
-**الأوامر في الدليل مخصصة للفحص في معظمها.** افتح PowerShell من Start، ويفضل نسخة Windows PowerShell 64-bit على النظام 64-bit. شغّل أوامر CMD فقط في Command Prompt. جميع النتائج المعروضة أدناه أمثلة توضيحية وليست تقارير من جهاز فعلي.
+**الأوامر في الدليل مخصصة للفحص في معظمها.** افتح PowerShell من Start، ويفضل نسخة Windows PowerShell 64-bit على النظام 64-bit. شغّل أوامر CMD فقط في Command Prompt. جميع النتائج المعروضة أدناه أمثلة توضيحية وليست تقارير من جهاز فعلي. **انسخ كل أمر PowerShell كاملًا (بما في ذلك تعريف المتغيرات) إلى Windows PowerShell، وليس CMD.** اضغط Enter بعد اللصق إذا لزم. تُظهر أوامر الفحص النصية رسالة عند وجود نتائج أو عدم وجود تطابق؛ وقد تعرض خطأ عند فشل الفحص. الأوامر التي تفتح نافذة رسومية موضحة صراحة. تعني NOT FOUND عدم العثور على تطابق ضمن المواقع التي أمكن فحصها؛ لا تعني أن جميع المواقع قابلة للوصول أو أن Arena غير موجود مطلقًا. تعني CHECK INCOMPLETE أن الفحص لم يكتمل. لا تتجاهل رسائل الخطأ.
 
 </div>
 
@@ -72,7 +72,7 @@ appwiz.cpl
 </div>
 
 ~~~cmd
-powershell -NoProfile -Command "Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|CodeMeter' } | Select-Object DisplayName,DisplayVersion,Publisher | Format-Table -AutoSize"
+powershell -NoProfile -Command "$r = @(Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|CodeMeter' }); if ($r.Count -gt 0) { $r | Select-Object DisplayName,DisplayVersion,Publisher | Format-Table -AutoSize -Wrap } else { Write-Output 'NOT FOUND: No matching program entries returned from accessible registry paths.' }"
 ~~~
 
 <div align="right" dir="rtl">
@@ -93,7 +93,7 @@ CodeMeter Runtime Kit              8.20a           WIBU-SYSTEMS AG
 
 <div align="right" dir="rtl">
 
-هذا الأمر للفحص فقط. لا يحذف أي برنامج، ولا يعني ظهور أحد المكونات أنه خاص بـ Arena وحده. إذا كنت تستخدم PowerShell مباشرة، انتقل إلى الأمر الثاني التالي.
+إذا لم يظهر أي تطابق، ستظهر الرسالة: <code>NOT FOUND: No matching program entries returned from accessible registry paths.</code> وهذا لا يعني بالضرورة أن Arena غير مثبت. هذا الأمر للفحص فقط. لا يحذف أي برنامج، ولا يعني ظهور أحد المكونات أنه خاص بـ Arena وحده. إذا كنت تستخدم PowerShell مباشرة، انتقل إلى الأمر الثاني التالي.
 
 ### الأمر الثاني: جرد Arena والمكونات المرتبطة (PowerShell)
 
@@ -106,13 +106,18 @@ $keys = @(
   'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
   'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
 )
-Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+$found = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
   Where-Object {
     $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|Crystal Reports|SQL Server Compact|Visual C\+\+|Sentinel|CodeMeter|FLEXnet'
-  } |
-  Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation |
-  Sort-Object DisplayName |
-  Format-Table -AutoSize
+  })
+if ($found.Count -gt 0) {
+    Write-Output "FOUND: $($found.Count) matching registry entries."
+    $found | Sort-Object DisplayName |
+      Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation |
+      Format-Table -AutoSize -Wrap
+} else {
+    Write-Output 'NOT FOUND: No matching entries returned from accessible registry paths.'
+}
 ~~~
 
 <div align="right" dir="rtl">
@@ -122,16 +127,17 @@ Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
 </div>
 
 ~~~text
-DisplayName                    DisplayVersion  Publisher
------------                    --------------  ---------
-Arena                          17.00.01        Rockwell Automation
-FactoryTalk Activation Manager  ...            Rockwell Automation
-Microsoft Visual C++ ...        ...            Microsoft Corporation
+FOUND: 3 matching registry entries.
+DisplayName                     DisplayVersion  Publisher
+-----------                     --------------  ---------
+Arena                           17.00.01        Rockwell Automation
+FactoryTalk Activation Manager  ...             Rockwell Automation
+Microsoft Visual C++ ...        ...             Microsoft Corporation
 ~~~
 
 <div align="right" dir="rtl">
 
-هذا أمر قراءة فقط؛ ظهور اسم في القائمة لا يعني أنه ينبغي حذفه. سجّل مسار <code>InstallLocation</code> قبل إزالة Arena، فقد يكون على قرص آخر. قد يكون الحقل فارغًا في بعض المثبتات. لا تستخدم <code>Win32_Product</code> أو <code>wmic product</code> لهذا الجرد لأن الاستعلام قد يطلق عمليات تحقق وإصلاح لحزم MSI.
+إذا لم توجد نتائج، تظهر <code>NOT FOUND: No matching entries returned from accessible registry paths.</code> هذا أمر قراءة فقط؛ ظهور اسم في القائمة لا يعني أنه ينبغي حذفه. سجّل مسار <code>InstallLocation</code> قبل إزالة Arena، فقد يكون على قرص آخر. قد يكون الحقل فارغًا في بعض المثبتات. لا تستخدم <code>Win32_Product</code> أو <code>wmic product</code> لهذا الجرد لأن الاستعلام قد يطلق عمليات تحقق وإصلاح لحزم MSI.
 
 ## 3. إغلاق Arena والتحقق من الترخيص
 
@@ -145,9 +151,18 @@ Microsoft Visual C++ ...        ...            Microsoft Corporation
 </div>
 
 ~~~powershell
-Get-Process -ErrorAction SilentlyContinue |
-  Where-Object { $_.ProcessName -match '^Arena($|[0-9_.-])' } |
-  Select-Object ProcessName, Id, Path
+try {
+    $running = @(Get-Process -ErrorAction Stop |
+      Where-Object { $_.ProcessName -match '^Arena($|[0-9_.-])' })
+    if ($running.Count -gt 0) {
+        Write-Output "FOUND: $($running.Count) matching Arena processes."
+        $running | Select-Object ProcessName, Id, Path | Format-Table -AutoSize -Wrap
+    } else {
+        Write-Output 'OK: No matching Arena processes are running.'
+    }
+} catch {
+    Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)"
+}
 ~~~
 
 <div align="right" dir="rtl">
@@ -157,6 +172,7 @@ Get-Process -ErrorAction SilentlyContinue |
 </div>
 
 ~~~text
+FOUND: 1 matching Arena processes.
 ProcessName   Id     Path
 -----------   --     ----
 Arena         4321   C:\Program Files\Rockwell Software\Arena\Arena.exe
@@ -164,7 +180,17 @@ Arena         4321   C:\Program Files\Rockwell Software\Arena\Arena.exe
 
 <div align="right" dir="rtl">
 
-إذا لم يظهر صف، فلم يعثر هذا الفحص على عملية مطابقة. قد تختلف أسماء العمليات المساعدة؛ استخدم Task Manager وراجع موقع الملف قبل إنهاء أي عملية.
+**عند إغلاق Arena (النتيجة المطلوبة قبل الإزالة):**
+
+</div>
+
+~~~text
+OK: No matching Arena processes are running.
+~~~
+
+<div align="right" dir="rtl">
+
+هذه الرسالة طبيعية وتعني عدم وجود عملية اسمها مطابق؛ لا تعني أن البرنامج غير مثبت. إذا ظهرت رسالة CHECK INCOMPLETE، راجع الخطأ وأعد الفحص. قد تختلف أسماء العمليات المساعدة؛ استخدم Task Manager وراجع موقع الملف قبل إنهاء أي عملية.
 
 ## 4. إلغاء تثبيت Arena رسميًا
 
@@ -194,9 +220,20 @@ Arena         4321   C:\Program Files\Rockwell Software\Arena\Arena.exe
 </div>
 
 ~~~powershell
-Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
-  Where-Object { $_.DisplayName -match 'Arena' } |
-  Format-List DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
+$keys = @(
+  'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+  'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+)
+$arena = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+  Where-Object { $_.DisplayName -match 'Arena' })
+if ($arena.Count -gt 0) {
+    Write-Output "FOUND: $($arena.Count) matching Arena entries."
+    $arena | Format-List DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
+} else {
+    Write-Output 'NOT FOUND: No matching Arena entries returned from accessible registry paths.'
+}
 ~~~
 
 <div align="right" dir="rtl">
@@ -206,6 +243,7 @@ Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
 </div>
 
 ~~~text
+FOUND: 1 matching Arena entries.
 DisplayName     : Arena
 DisplayVersion  : 17.00.01
 Publisher       : Rockwell Automation
@@ -214,7 +252,7 @@ UninstallString : MsiExec.exe /I{PRODUCT-GUID}
 
 <div align="right" dir="rtl">
 
-نفّذ الأمر الثاني قبله في النافذة نفسها لتعريف <code>$keys</code>. الرمز PRODUCT-GUID في المثال ليس معرّفًا صالحًا. استخدم واجهة الإزالة أولًا، ولا تنفّذ سلسلة إزالة من سجل Windows على نحو آلي أو دون معرفة ما تشير إليه. إذا ثبت أن الحزمة MSI واحتجت إلى الإزالة من الطرفية، يمكن لمسؤول الجهاز استخدام <code>msiexec /x {GUID}</code> بعد التحقق من GUID الحقيقي للحزمة المطابقة؛ لا تخمّنه.
+الأمر مستقل؛ يمكنك نسخه كاملًا دون تنفيذ الأمر الثاني مسبقًا. إذا لم يرجع تطابقًا، تظهر <code>NOT FOUND: No matching Arena entries returned from accessible registry paths.</code>. الرمز PRODUCT-GUID في المثال ليس معرّفًا صالحًا. استخدم واجهة الإزالة أولًا، ولا تنفّذ سلسلة إزالة من سجل Windows على نحو آلي أو دون معرفة ما تشير إليه. إذا ثبت أن الحزمة MSI واحتجت إلى الإزالة من الطرفية، يمكن لمسؤول الجهاز استخدام <code>msiexec /x {GUID}</code> بعد التحقق من GUID الحقيقي للحزمة المطابقة؛ لا تخمّنه.
 
 ## 5. إزالة المكونات المصاحبة
 
@@ -265,39 +303,14 @@ $paths = foreach ($root in $roots) {
   Join-Path $root 'Rockwell Automation\Arena'
   Join-Path $root 'Arena'
 }
-$paths | Where-Object { Test-Path -LiteralPath $_ } |
-  ForEach-Object { Get-Item -LiteralPath $_ -Force } |
-  Select-Object FullName, LastWriteTime
-~~~
-
-<div align="right" dir="rtl">
-
-**شكل النتيجة المتوقع (مثال):**
-
-</div>
-
-~~~text
-FullName                                                    LastWriteTime
---------                                                    -------------
-C:\Program Files\Rockwell Software\Arena                     ...
-C:\Users\Public\Documents\Rockwell Software\Arena             ...
-~~~
-
-<div align="right" dir="rtl">
-
-هذه مسارات مرشحة للفحص وليست قائمة رسمية شاملة لإصدار 17. قد توجد ملفات في مسار التثبيت المسجل سابقًا أو مجلد مخصص، وقد تكون المجلدات غير موجودة.
-
-### الأمر السادس: مراجعة حزمة التنزيل المستخدمة في دليل التثبيت السابق
-
-</div>
-
-~~~powershell
-$media = 'C:\RA\17.00.01.10_x64\17.00.01.10_x64\MediaImage'
-if (Test-Path -LiteralPath $media) {
-    Get-ChildItem -LiteralPath $media -Force |
-        Select-Object Name, LastWriteTime
+$found = @($paths | Sort-Object -Unique |
+  Where-Object { Test-Path -LiteralPath $_ -PathType Container -ErrorAction SilentlyContinue })
+if ($found.Count -gt 0) {
+    Write-Output "FOUND: $($found.Count) candidate folders."
+    $found | ForEach-Object { Get-Item -LiteralPath $_ -Force -ErrorAction Continue } |
+      Select-Object FullName, LastWriteTime | Format-Table -AutoSize -Wrap
 } else {
-    'Installer media not found at the example path.'
+    Write-Output 'NOT FOUND: No candidate folders found in accessible checked locations.'
 }
 ~~~
 
@@ -308,16 +321,53 @@ if (Test-Path -LiteralPath $media) {
 </div>
 
 ~~~text
-Name
-----
-autorun.exe
-Redist
-...
+FOUND: 2 candidate folders.
+FullName                                                    LastWriteTime
+--------                                                    -------------
+C:\Program Files\Rockwell Software\Arena                     ...
+C:\Users\Public\Documents\Rockwell Software\Arena             ...
 ~~~
 
 <div align="right" dir="rtl">
 
-هذا المسار مأخوذ من شرح التثبيت السابق فقط. راجع أيضًا Downloads والمجلد الذي فككت فيه حزمة Arena. لا تحذف <code>C:\RA</code> بالكامل، فقد يحتوي على ملفات أو برامج أخرى. بعد نجاح إلغاء التثبيت والتأكد من عدم احتياج الحزمة لإصلاحه، يمكن حذف مجلد التثبيت المنزّل أو ملف ZIP الخاص بـ Arena وحده.
+إذا لم توجد نتائج، تظهر <code>NOT FOUND: No candidate folders found in accessible checked locations.</code> هذه مسارات مرشحة للفحص وليست قائمة رسمية شاملة لإصدار 17. قد توجد ملفات في مسار التثبيت المسجل سابقًا أو مجلد مخصص، وقد تكون المجلدات غير موجودة.
+
+### الأمر السادس: مراجعة حزمة التنزيل المستخدمة في دليل التثبيت السابق
+
+</div>
+
+~~~powershell
+$media = 'C:\RA\17.00.01.10_x64\17.00.01.10_x64\MediaImage'
+try {
+    if (Test-Path -LiteralPath $media -PathType Container -ErrorAction Stop) {
+        Write-Output "FOUND: $media"
+        $files = @(Get-ChildItem -LiteralPath $media -Force -ErrorAction Stop)
+        if ($files.Count -gt 0) {
+            $files | Select-Object Name, LastWriteTime | Format-Table -AutoSize
+        } else { Write-Output 'EMPTY: The folder exists but has no entries.' }
+    } else {
+        Write-Output 'NOT FOUND: Installer media not found at the example path.'
+    }
+} catch { Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)" }
+~~~
+
+<div align="right" dir="rtl">
+
+**شكل النتيجة المتوقع (مثال):**
+
+</div>
+
+~~~text
+FOUND: C:\RA\17.00.01.10_x64\17.00.01.10_x64\MediaImage
+Name         LastWriteTime
+----         -------------
+autorun.exe  ...
+Redist       ...
+~~~
+
+<div align="right" dir="rtl">
+
+إذا لم يوجد المسار، تظهر <code>NOT FOUND: Installer media not found at the example path.</code> وإذا كان فارغًا تظهر <code>EMPTY: The folder exists but has no entries.</code> هذا المسار مأخوذ من شرح التثبيت السابق فقط. راجع أيضًا Downloads والمجلد الذي فككت فيه حزمة Arena. لا تحذف <code>C:\RA</code> بالكامل، فقد يحتوي على ملفات أو برامج أخرى. بعد نجاح إلغاء التثبيت والتأكد من عدم احتياج الحزمة لإصلاحه، يمكن حذف مجلد التثبيت المنزّل أو ملف ZIP الخاص بـ Arena وحده.
 
 ### تنظيف المجلدات المتبقية يدويًا
 
@@ -343,10 +393,16 @@ $places = @(
 ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
     Sort-Object -Unique
 
-foreach ($place in $places) {
+$found = @(foreach ($place in $places) {
   Get-ChildItem -LiteralPath $place -Filter '*.lnk' -File -Recurse -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -match 'Arena' } |
     Select-Object FullName
+})
+if ($found.Count -gt 0) {
+    Write-Output "FOUND: $($found.Count) matching shortcuts."
+    $found | Format-Table -AutoSize -Wrap
+} else {
+    Write-Output 'NOT FOUND: No matching shortcuts found in accessible checked locations.'
 }
 ~~~
 
@@ -357,12 +413,15 @@ foreach ($place in $places) {
 </div>
 
 ~~~text
+FOUND: 1 matching shortcuts.
+FullName
+--------
 C:\Users\Public\Desktop\Arena.lnk
 ~~~
 
 <div align="right" dir="rtl">
 
-راجع Properties لكل اختصار وتأكد أن الهدف يعود إلى Arena الذي أزلته، ثم احذف الاختصار وحده. ألغِ تثبيته من شريط المهام أو Start إذا كان مثبتًا هناك.
+عند خلو المواقع المفحوصة من اختصارات مطابقة تظهر <code>NOT FOUND: No matching shortcuts found in accessible checked locations.</code> راجع Properties لكل اختصار وتأكد أن الهدف يعود إلى Arena الذي أزلته، ثم احذف الاختصار وحده. ألغِ تثبيته من شريط المهام أو Start إذا كان مثبتًا هناك.
 
 ### الأمر الثامن: فتح مجلد إعدادات المستخدم
 
@@ -384,7 +443,7 @@ explorer "%LOCALAPPDATA%"
 
 <div align="right" dir="rtl">
 
-**النتيجة المتوقعة:** تفتح نافذة File Explorer. استعرض فقط المجلدات الموجودة التي تخص Arena وحده. اتبع قواعد النسخ الاحتياطي والتنظيف في الخطوة 7. لا تحذف محتويات AppData كاملة، ولا تغيّر مجلدات مستخدمين آخرين دون إذن.
+**النتيجة المتوقعة:** تفتح نافذة File Explorer (لا يظهر جدول نصي في CMD، وهذا طبيعي). استعرض فقط المجلدات الموجودة التي تخص Arena وحده. اتبع قواعد النسخ الاحتياطي والتنظيف في الخطوة 7. لا تحذف محتويات AppData كاملة، ولا تغيّر مجلدات مستخدمين آخرين دون إذن.
 
 ## 9. فحص سجل Windows والخدمات
 
@@ -401,12 +460,18 @@ $vendorKeys = @(
   'HKLM:\SOFTWARE\WOW6432Node\Rockwell Software'
   'HKLM:\SOFTWARE\WOW6432Node\Rockwell Automation'
 )
-foreach ($key in $vendorKeys) {
+$found = @(foreach ($key in $vendorKeys) {
   if (Test-Path -LiteralPath $key) {
     Get-ChildItem -LiteralPath $key -ErrorAction SilentlyContinue |
       Where-Object { $_.PSChildName -match 'Arena' } |
       Select-Object Name
   }
+})
+if ($found.Count -gt 0) {
+    Write-Output "FOUND: $($found.Count) candidate registry subkeys."
+    $found | Format-Table -AutoSize -Wrap
+} else {
+    Write-Output 'NOT FOUND: No matching direct subkeys found in accessible checked locations.'
 }
 ~~~
 
@@ -417,25 +482,33 @@ foreach ($key in $vendorKeys) {
 </div>
 
 ~~~text
+FOUND: 1 candidate registry subkeys.
+Name
+----
 HKEY_CURRENT_USER\Software\Rockwell Software\Arena
 ~~~
 
 <div align="right" dir="rtl">
 
-هذا فحص فقط للمفاتيح المباشرة في المسارات المحتملة؛ وجودها لا يعني أن البرنامج ما زال مثبتًا. لا تحذف مفاتيح الترخيص أو COM أو Windows Installer يدويًا. اترك المفاتيح غير الواضحة كما هي. إذا أكد الدعم أن مفتاح إعدادات Arena حصري ويمكن حذفه، افتح regedit، حدّد المفتاح الفرعي الدقيق، ثم File → Export مع Selected branch واحفظ ملف .reg قبل حذفه. لا تحذف مفتاح الناشر الأب أو مفاتيح السجل العامة.
+إذا لم يظهر تطابق، تظهر <code>NOT FOUND: No matching direct subkeys found in accessible checked locations.</code> هذا فحص فقط للمفاتيح المباشرة في المسارات المحتملة؛ وجودها لا يعني أن البرنامج ما زال مثبتًا. لا تحذف مفاتيح الترخيص أو COM أو Windows Installer يدويًا. اترك المفاتيح غير الواضحة كما هي. إذا أكد الدعم أن مفتاح إعدادات Arena حصري ويمكن حذفه، افتح regedit، حدّد المفتاح الفرعي الدقيق، ثم File → Export مع Selected branch واحفظ ملف .reg قبل حذفه. لا تحذف مفتاح الناشر الأب أو مفاتيح السجل العامة.
 
 ### الأمر العاشر: فحص الخدمات المرتبطة (PowerShell)
 
 </div>
 
 ~~~powershell
-Get-CimInstance Win32_Service |
-  Where-Object {
-    $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|FLEXnet|Sentinel|CodeMeter' -or
-    $_.PathName -match 'Rockwell'
-  } |
-  Select-Object Name, DisplayName, State, PathName |
-  Format-Table -AutoSize
+try {
+    $services = @(Get-CimInstance Win32_Service -ErrorAction Stop |
+      Where-Object {
+        $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|FLEXnet|Sentinel|CodeMeter' -or
+        $_.PathName -match 'Rockwell'
+      })
+    if ($services.Count -gt 0) {
+        Write-Output "FOUND: $($services.Count) matching service entries."
+        $services | Select-Object Name, DisplayName, State, PathName |
+          Format-Table -AutoSize -Wrap
+    } else { Write-Output 'NOT FOUND: No matching services found.' }
+} catch { Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)" }
 ~~~
 
 <div align="right" dir="rtl">
@@ -445,6 +518,7 @@ Get-CimInstance Win32_Service |
 </div>
 
 ~~~text
+FOUND: 1 matching service entries.
 Name                 DisplayName                State
 ----                 -----------                -----
 [example]            FactoryTalk ...            Running
@@ -452,7 +526,7 @@ Name                 DisplayName                State
 
 <div align="right" dir="rtl">
 
-قد تبقى خدمات التفعيل أو الخدمات المشتركة إذا قررت الإبقاء على مكوناتها؛ وهذا لا يعني فشل إزالة Arena. لا توقف خدمة مشتركة ولا تستخدم <code>sc delete</code>؛ أزل الحزمة المالكة رسميًا فقط إذا كانت غير مطلوبة.
+إذا لم توجد خدمات مطابقة، تظهر <code>NOT FOUND: No matching services found.</code> وإذا تعذّر فحص الخدمات تظهر CHECK INCOMPLETE. قد تبقى خدمات التفعيل أو الخدمات المشتركة إذا قررت الإبقاء على مكوناتها؛ وهذا لا يعني فشل إزالة Arena. لا توقف خدمة مشتركة ولا تستخدم <code>sc delete</code>؛ أزل الحزمة المالكة رسميًا فقط إذا كانت غير مطلوبة.
 
 ## 10. التحقق النهائي
 
@@ -470,9 +544,10 @@ $keys = @(
 $arena = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
   Where-Object { $_.DisplayName -match 'Arena' })
 if ($arena.Count -eq 0) {
-    'No matching Arena entries found in the checked uninstall keys.'
+    Write-Output 'NOT FOUND: No matching Arena entries returned from accessible registry paths.'
 } else {
-    $arena | Select-Object DisplayName, DisplayVersion, Publisher
+    Write-Output "FOUND: $($arena.Count) matching Arena entries remain." 
+    $arena | Select-Object DisplayName, DisplayVersion, Publisher | Format-Table -AutoSize -Wrap
 }
 ~~~
 
@@ -483,20 +558,23 @@ if ($arena.Count -eq 0) {
 </div>
 
 ~~~text
-No matching Arena entries found in the checked uninstall keys.
+NOT FOUND: No matching Arena entries returned from accessible registry paths.
 ~~~
 
 <div align="right" dir="rtl">
 
-الرسالة تعني عدم العثور على تسجيل باسم مطابق ضمن المسارات المفحوصة، وليس إثباتًا لغياب كل أثر على القرص.
+إذا بقيت إدخالات مطابقة، تظهر رسالة FOUND وعددها ثم جدول يبين أسماءها وإصداراتها. الرسالة NOT FOUND تعني عدم العثور على تسجيل باسم مطابق ضمن المسارات التي أمكن فحصها، وليس إثباتًا لغياب كل أثر على القرص.
 
 ### الأمر الثاني عشر: فحص Arena.exe في مسارات PATH
 
 </div>
 
 ~~~powershell
-$exe = Get-Command Arena.exe -ErrorAction SilentlyContinue
-if ($exe) { $exe.Source } else { 'Arena.exe not found on PATH.' }
+$exe = @(Get-Command Arena.exe -CommandType Application -All -ErrorAction SilentlyContinue)
+if ($exe.Count -gt 0) {
+    Write-Output "FOUND: $($exe.Count) matching executable paths."
+    $exe | Select-Object -ExpandProperty Path
+} else { Write-Output 'NOT FOUND: Arena.exe not found through PATH lookup.' }
 ~~~
 
 <div align="right" dir="rtl">
@@ -506,12 +584,12 @@ if ($exe) { $exe.Source } else { 'Arena.exe not found on PATH.' }
 </div>
 
 ~~~text
-Arena.exe not found on PATH.
+NOT FOUND: Arena.exe not found through PATH lookup.
 ~~~
 
 <div align="right" dir="rtl">
 
-عدم وجوده ضمن PATH لا يثبت عدم وجوده في مكان آخر. أعد فحص المسار الذي سجلته قبل الإزالة ومجلدات الخطوة 7.
+إذا عُثر على الملف، تظهر رسالة FOUND ومسار الملف التنفيذي. عدم وجوده ضمن PATH لا يثبت عدم وجوده في مكان آخر. أعد فحص المسار الذي سجلته قبل الإزالة ومجلدات الخطوة 7.
 
 ### فحص شامل في ملف واحد (اختياري)
 
@@ -556,7 +634,7 @@ Arena.exe not found on PATH.
 - [Microsoft Support – System Restore](https://support.microsoft.com/en-us/windows/experience/backup-recovery/system-restore)
 - [Microsoft Support – Back up and restore the registry](https://support.microsoft.com/en-us/windows/experience/backup-recovery/how-to-back-up-and-restore-the-registry-in-windows)
 
-**حدود التحقق:** لم يتم تنفيذ الإزالة على جهاز Windows مثبت عليه Arena 17 أثناء إعداد هذا الدليل. خطوات الإزالة الأساسية مبنية على وثائق الشركة، أما المسارات والأوامر الإضافية فهي لفحص البقايا المحتملة وليست ضمانًا لإزالة جميع آثار كل نسخة.
+**حدود التحقق:** رُوجعت الأوامر منطقيًا للتأكد من وجود مسار إخراج عند وجود نتائج أو عدم تطابق، لكن لم تُنفّذ الأوامر أو الإزالة فعليًا في بيئة Windows مثبت عليها Arena 17 أثناء إعداد هذا التحديث. خطوات الإزالة الأساسية مبنية على وثائق الشركة، أما المسارات والأوامر الإضافية فهي لفحص البقايا المحتملة وليست ضمانًا لإزالة جميع آثار كل نسخة.
 
 ---
 
