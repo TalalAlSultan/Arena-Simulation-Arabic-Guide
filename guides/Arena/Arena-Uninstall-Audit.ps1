@@ -27,7 +27,7 @@ $arena = @($products | Where-Object { $_.DisplayName -match 'Arena' })
 if ($arena.Count) {
     $arena | Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation |
         Format-Table -AutoSize -Wrap
-} else { Write-Host 'No matching uninstall entries found.' }
+} else { Write-Host 'NOT FOUND: No matching Arena entries returned from accessible registry paths.' }
 
 Section 'Other component candidates - do NOT remove automatically'
 $components = @($products | Where-Object {
@@ -37,14 +37,14 @@ $components = @($products | Where-Object {
 if ($components.Count) {
     $components | Select-Object DisplayName, DisplayVersion, Publisher |
         Sort-Object DisplayName | Format-Table -AutoSize -Wrap
-} else { Write-Host 'No related component names found.' }
+} else { Write-Host 'NOT FOUND: No related component names returned from accessible registry paths.' }
 
 Section 'Matching processes'
 $processes = @(Get-Process -ErrorAction SilentlyContinue |
     Where-Object { $_.ProcessName -match '^Arena($|[0-9_.-])' })
 if ($processes.Count) {
     $processes | Select-Object ProcessName, Id, Path | Format-Table -AutoSize -Wrap
-} else { Write-Host 'No matching Arena process names found.' }
+} else { Write-Host 'OK: No matching Arena processes are running.' }
 
 Section 'Candidate directories - inspect contents before removing anything'
 $roots = @(
@@ -64,7 +64,7 @@ $paths += 'C:\RA\17.00.01.10_x64\17.00.01.10_x64\MediaImage'
 $existing = @($paths | Sort-Object -Unique |
     Where-Object { Test-Path -LiteralPath $_ })
 if ($existing.Count) { $existing | ForEach-Object { Write-Host $_ } }
-else { Write-Host 'No candidate directories found in the checked paths.' }
+else { Write-Host 'NOT FOUND: No candidate folders found in accessible checked locations.' }
 
 Section 'Matching Start menu and desktop shortcuts'
 $places = @(
@@ -78,7 +78,7 @@ $shortcuts = @(foreach ($place in $places) {
         Where-Object { $_.Name -match 'Arena' } | Select-Object -ExpandProperty FullName
 })
 if ($shortcuts.Count) { $shortcuts | Sort-Object -Unique }
-else { Write-Host 'No matching shortcuts found in the checked locations.' }
+else { Write-Host 'NOT FOUND: No matching shortcuts found in accessible checked locations.' }
 
 Section 'Candidate vendor registry subkeys'
 $vendorKeys = @(
@@ -97,7 +97,7 @@ $registryMatches = @(foreach ($key in $vendorKeys) {
     }
 })
 if ($registryMatches.Count) { $registryMatches }
-else { Write-Host 'No matching direct subkeys found.' }
+else { Write-Host 'NOT FOUND: No matching direct subkeys found in accessible checked locations.' }
 
 Section 'Service candidates - shared services may remain'
 try {
@@ -109,14 +109,14 @@ try {
     if ($services.Count) {
         $services | Select-Object Name, DisplayName, State, PathName |
             Format-Table -AutoSize -Wrap
-    } else { Write-Host 'No matching services found.' }
+    } else { Write-Host 'NOT FOUND: No matching services found.' }
 } catch {
-    Write-Warning "Service inventory incomplete: $($_.Exception.Message)"
+    Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)"
 }
 
 Section 'Arena.exe on PATH'
-$exe = Get-Command Arena.exe -ErrorAction SilentlyContinue
-if ($exe) { $exe.Source } else { Write-Host 'Arena.exe not found on PATH.' }
+$exe = @(Get-Command Arena.exe -CommandType Application -All -ErrorAction SilentlyContinue)
+if ($exe.Count -gt 0) { $exe | Select-Object -ExpandProperty Path } else { Write-Host 'NOT FOUND: Arena.exe not found through PATH lookup.' }
 
 Section 'Audit complete'
 Write-Host 'No changes were made. Review all matches manually.'
