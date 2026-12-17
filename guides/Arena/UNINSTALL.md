@@ -42,7 +42,7 @@
 
 
 > [!IMPORTANT]
-> **تنبيه مهم قبل تنفيذ الأوامر: CMD وPowerShell مختلفان.**
+> **تنبيه مهم: جميع أوامر الدليل تُنفّذ داخل Windows PowerShell فقط.**
 >
 > إذا كان مؤشر نافذة الأوامر لديك يظهر مثل `C:\Users\Student>` فأنت تستخدم CMD (Command Prompt)، ولا يمكن تنفيذ أوامر PowerShell المتعددة الأسطر فيه مباشرة.
 >
@@ -54,9 +54,9 @@
 >
 > عندما يظهر المؤشر مثل `PS C:\Users\Student>` يمكنك نسخ أوامر PowerShell من الدليل كاملة وتنفيذها.
 >
-> لتنفيذ أوامر CMD مجددًا، اكتب `exit` إذا دخلت إلى PowerShell من CMD. ظهور رسالة مثل `is not recognized as an internal or external command` عند تنفيذ أوامر PowerShell داخل CMD يعني أنك تستخدم الطرفية غير المناسبة، وليس أن Arena غير مثبت.
+> لا تكتب `powershell -NoProfile -Command` داخل PowerShell؛ قد تتوسّع المتغيرات قبل أن يصل الأمر إلى العملية الجديدة. لا تحتاج إلى فتح نافذة ثانية. جميع الأوامر التالية تُنفّذ مباشرة عند ظهور PS. إذا ظهر `>>` بعد لصق كتلة كاملة، اضغط Enter؛ وإذا بقيت النافذة تنتظر اكتمال أمر غير مكتمل، اضغط Ctrl+C وانسخ الكتلة كاملة من جديد.
 
-**الأوامر في الدليل مخصصة للفحص في معظمها.** افتح PowerShell من Start، ويفضل نسخة Windows PowerShell 64-bit على النظام 64-bit. شغّل أوامر CMD فقط في Command Prompt. جميع النتائج المعروضة أدناه أمثلة توضيحية وليست تقارير من جهاز فعلي. **انسخ كل أمر PowerShell كاملًا (بما في ذلك تعريف المتغيرات) إلى Windows PowerShell، وليس CMD.** اضغط Enter بعد اللصق إذا لزم. تُظهر أوامر الفحص النصية رسالة عند وجود نتائج أو عدم وجود تطابق؛ وقد تعرض خطأ عند فشل الفحص. الأوامر التي تفتح نافذة رسومية موضحة صراحة. تعني NOT FOUND عدم العثور على تطابق ضمن المواقع التي أمكن فحصها؛ لا تعني أن جميع المواقع قابلة للوصول أو أن Arena غير موجود مطلقًا. تعني CHECK INCOMPLETE أن الفحص لم يكتمل. لا تتجاهل رسائل الخطأ.
+**الأوامر في الدليل مخصصة للفحص في معظمها.** افتح PowerShell من Start، ويفضل نسخة Windows PowerShell 64-bit على النظام 64-bit. لا تستخدم CMD لتنفيذ أي أمر من الأوامر الـ12. جميع النتائج المعروضة أدناه أمثلة توضيحية وليست تقارير من جهاز فعلي. **انسخ كل كتلة PowerShell بالكامل، من أول سطر إلى آخر سطر (بما في ذلك & والأقواس إذا ظهرت)، ثم الصقها في Windows PowerShell.** اضغط Enter بعد اللصق إذا لزم. تُظهر أوامر الفحص النصية رسالة عند وجود نتائج أو عدم وجود تطابق؛ وقد تعرض خطأ عند فشل الفحص. الأوامر التي تفتح نافذة رسومية موضحة صراحة. تعني NOT FOUND عدم العثور على تطابق ضمن المواقع التي أمكن فحصها؛ لا تعني أن جميع المواقع قابلة للوصول أو أن Arena غير موجود مطلقًا. تعني CHECK INCOMPLETE أن الفحص لم يكتمل. لا تتجاهل رسائل الخطأ.
 
 </div>
 
@@ -66,11 +66,11 @@
 
 ## 2. فحص البرامج المثبتة
 
-### الأمر الأول: فتح قائمة البرامج للفحص البصري (CMD أو Run)
+### الأمر الأول: فتح قائمة البرامج للفحص البصري (PowerShell)
 
 </div>
 
-~~~cmd
+~~~powershell
 appwiz.cpl
 ~~~
 
@@ -78,62 +78,34 @@ appwiz.cpl
 
 **النتيجة الفعلية المتوقعة:** يفتح الأمر نافذة رسومية بعنوان **Programs and Features** في لوحة التحكم (Control Panel)، وتظهر فيها عبارة **Uninstall or change a program** وقائمة البرامج المثبتة على الجهاز.
 
-وجود عبارة Uninstall في عنوان الصفحة طبيعي؛ لا يبدأ الأمر بإزالة أي برنامج. لا يطبع الأمر قائمة نصية داخل CMD، ويمكن إغلاق النافذة دون أي تغيير.
+وجود عبارة Uninstall في عنوان الصفحة طبيعي؛ لا يبدأ الأمر بإزالة أي برنامج. لا يطبع الأمر قائمة نصية داخل PowerShell، ويمكن إغلاق النافذة دون أي تغيير.
 
 للفحص البصري، اكتب Arena في مربع البحث أعلى النافذة، ثم تحقق من الاسم والإصدار والناشر. في هذه المرحلة لا تضغط Uninstall.
-
-### بديل: فحص البرامج وعرض النتائج النصية داخل CMD
-
-إذا كنت تريد ظهور أسماء Arena والمكونات المرتبطة مباشرة في نافذة الأوامر، انسخ السطر التالي كاملًا في CMD:
-
-</div>
-
-~~~cmd
-powershell -NoProfile -Command "$r = @(Get-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|CodeMeter' }); if ($r.Count -gt 0) { $r | Select-Object DisplayName,DisplayVersion,Publisher | Format-Table -AutoSize -Wrap } else { Write-Output 'NOT FOUND: No matching program entries returned from accessible registry paths.' }"
-~~~
-
-<div align="right" dir="rtl">
-
-**مثال توضيحي لشكل الإخراج النصي (قد تختلف الأسماء والإصدارات حسب الجهاز):**
-
-</div>
-
-~~~text
-DisplayName                       DisplayVersion  Publisher
------------                       --------------  ---------
-Arena 17.00.01 (64 Bit)             17.00.01        Rockwell Automation, Inc.
-FactoryTalk Activation Manager     5.02.00         Rockwell Automation, Inc.
-FactoryTalk Diagnostics            6.50.00         Rockwell Automation, Inc.
-FactoryTalk Updater Agent          4.20.01         Rockwell Automation, Inc.
-CodeMeter Runtime Kit              8.20a           WIBU-SYSTEMS AG
-~~~
-
-<div align="right" dir="rtl">
-
-إذا لم يظهر أي تطابق، ستظهر الرسالة: <code>NOT FOUND: No matching program entries returned from accessible registry paths.</code> وهذا لا يعني بالضرورة أن Arena غير مثبت. هذا الأمر للفحص فقط. لا يحذف أي برنامج، ولا يعني ظهور أحد المكونات أنه خاص بـ Arena وحده. إذا كنت تستخدم PowerShell مباشرة، انتقل إلى الأمر الثاني التالي.
 
 ### الأمر الثاني: جرد Arena والمكونات المرتبطة (PowerShell)
 
 </div>
 
 ~~~powershell
-$keys = @(
-  'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-)
-$found = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
-  Where-Object {
-    $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|Crystal Reports|SQL Server Compact|Visual C\+\+|Sentinel|CodeMeter|FLEXnet'
-  })
-if ($found.Count -gt 0) {
-    Write-Output "FOUND: $($found.Count) matching registry entries."
-    $found | Sort-Object DisplayName |
-      Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation |
-      Format-Table -AutoSize -Wrap
-} else {
-    Write-Output 'NOT FOUND: No matching entries returned from accessible registry paths.'
+& {
+    $keys = @(
+      'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    )
+    $found = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+      Where-Object {
+        $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|Crystal Reports|SQL Server Compact|Visual C\+\+|Sentinel|CodeMeter|FLEXnet'
+      })
+    if ($found.Count -gt 0) {
+        Write-Output "FOUND: $($found.Count) matching registry entries."
+        $found | Sort-Object DisplayName |
+          Select-Object DisplayName, DisplayVersion, Publisher, InstallLocation |
+          Format-Table -AutoSize -Wrap
+    } else {
+        Write-Output 'NOT FOUND: No matching entries returned from accessible registry paths.'
+    }
 }
 ~~~
 
@@ -168,17 +140,19 @@ Microsoft Visual C++ ...        ...             Microsoft Corporation
 </div>
 
 ~~~powershell
-try {
-    $running = @(Get-Process -ErrorAction Stop |
-      Where-Object { $_.ProcessName -match '^Arena($|[0-9_.-])' })
-    if ($running.Count -gt 0) {
-        Write-Output "FOUND: $($running.Count) matching Arena processes."
-        $running | Select-Object ProcessName, Id, Path | Format-Table -AutoSize -Wrap
-    } else {
-        Write-Output 'OK: No matching Arena processes are running.'
+& {
+    try {
+        $running = @(Get-Process -ErrorAction Stop |
+          Where-Object { $_.ProcessName -match '^Arena($|[0-9_.-])' })
+        if ($running.Count -gt 0) {
+            Write-Output "FOUND: $($running.Count) matching Arena processes."
+            $running | Select-Object ProcessName, Id, Path | Format-Table -AutoSize -Wrap
+        } else {
+            Write-Output 'OK: No matching Arena processes are running.'
+        }
+    } catch {
+        Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)"
     }
-} catch {
-    Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)"
 }
 ~~~
 
@@ -237,19 +211,21 @@ OK: No matching Arena processes are running.
 </div>
 
 ~~~powershell
-$keys = @(
-  'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-)
-$arena = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
-  Where-Object { $_.DisplayName -match 'Arena' })
-if ($arena.Count -gt 0) {
-    Write-Output "FOUND: $($arena.Count) matching Arena entries."
-    $arena | Format-List DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
-} else {
-    Write-Output 'NOT FOUND: No matching Arena entries returned from accessible registry paths.'
+& {
+    $keys = @(
+      'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    )
+    $arena = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+      Where-Object { $_.DisplayName -match 'Arena' })
+    if ($arena.Count -gt 0) {
+        Write-Output "FOUND: $($arena.Count) matching Arena entries."
+        $arena | Format-List DisplayName, DisplayVersion, Publisher, InstallLocation, UninstallString
+    } else {
+        Write-Output 'NOT FOUND: No matching Arena entries returned from accessible registry paths.'
+    }
 }
 ~~~
 
@@ -306,28 +282,30 @@ UninstallString : MsiExec.exe /I{PRODUCT-GUID}
 </div>
 
 ~~~powershell
-$roots = @(
-  $env:ProgramFiles
-  [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
-  $env:ProgramData
-  $env:LOCALAPPDATA
-  $env:APPDATA
-  [Environment]::GetFolderPath('CommonDocuments')
-) | Where-Object { $_ } | Sort-Object -Unique
+& {
+    $roots = @(
+      $env:ProgramFiles
+      [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+      $env:ProgramData
+      $env:LOCALAPPDATA
+      $env:APPDATA
+      [Environment]::GetFolderPath('CommonDocuments')
+    ) | Where-Object { $_ } | Sort-Object -Unique
 
-$paths = foreach ($root in $roots) {
-  Join-Path $root 'Rockwell Software\Arena'
-  Join-Path $root 'Rockwell Automation\Arena'
-  Join-Path $root 'Arena'
-}
-$found = @($paths | Sort-Object -Unique |
-  Where-Object { Test-Path -LiteralPath $_ -PathType Container -ErrorAction SilentlyContinue })
-if ($found.Count -gt 0) {
-    Write-Output "FOUND: $($found.Count) candidate folders."
-    $found | ForEach-Object { Get-Item -LiteralPath $_ -Force -ErrorAction Continue } |
-      Select-Object FullName, LastWriteTime | Format-Table -AutoSize -Wrap
-} else {
-    Write-Output 'NOT FOUND: No candidate folders found in accessible checked locations.'
+    $paths = foreach ($root in $roots) {
+      Join-Path $root 'Rockwell Software\Arena'
+      Join-Path $root 'Rockwell Automation\Arena'
+      Join-Path $root 'Arena'
+    }
+    $found = @($paths | Sort-Object -Unique |
+      Where-Object { Test-Path -LiteralPath $_ -PathType Container -ErrorAction SilentlyContinue })
+    if ($found.Count -gt 0) {
+        Write-Output "FOUND: $($found.Count) candidate folders."
+        $found | ForEach-Object { Get-Item -LiteralPath $_ -Force -ErrorAction Continue } |
+          Select-Object FullName, LastWriteTime | Format-Table -AutoSize -Wrap
+    } else {
+        Write-Output 'NOT FOUND: No candidate folders found in accessible checked locations.'
+    }
 }
 ~~~
 
@@ -354,18 +332,20 @@ C:\Users\Public\Documents\Rockwell Software\Arena             ...
 </div>
 
 ~~~powershell
-$media = 'C:\RA\17.00.01.10_x64\17.00.01.10_x64\MediaImage'
-try {
-    if (Test-Path -LiteralPath $media -PathType Container -ErrorAction Stop) {
-        Write-Output "FOUND: $media"
-        $files = @(Get-ChildItem -LiteralPath $media -Force -ErrorAction Stop)
-        if ($files.Count -gt 0) {
-            $files | Select-Object Name, LastWriteTime | Format-Table -AutoSize
-        } else { Write-Output 'EMPTY: The folder exists but has no entries.' }
-    } else {
-        Write-Output 'NOT FOUND: Installer media not found at the example path.'
-    }
-} catch { Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)" }
+& {
+    $media = 'C:\RA\17.00.01.10_x64\17.00.01.10_x64\MediaImage'
+    try {
+        if (Test-Path -LiteralPath $media -PathType Container -ErrorAction Stop) {
+            Write-Output "FOUND: $media"
+            $files = @(Get-ChildItem -LiteralPath $media -Force -ErrorAction Stop)
+            if ($files.Count -gt 0) {
+                $files | Select-Object Name, LastWriteTime | Format-Table -AutoSize
+            } else { Write-Output 'EMPTY: The folder exists but has no entries.' }
+        } else {
+            Write-Output 'NOT FOUND: Installer media not found at the example path.'
+        }
+    } catch { Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)" }
+}
 ~~~
 
 <div align="right" dir="rtl">
@@ -402,24 +382,26 @@ Redist       ...
 </div>
 
 ~~~powershell
-$places = @(
-  [Environment]::GetFolderPath('DesktopDirectory')
-  [Environment]::GetFolderPath('CommonDesktopDirectory')
-  [Environment]::GetFolderPath('Programs')
-  [Environment]::GetFolderPath('CommonPrograms')
-) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
-    Sort-Object -Unique
+& {
+    $places = @(
+      [Environment]::GetFolderPath('DesktopDirectory')
+      [Environment]::GetFolderPath('CommonDesktopDirectory')
+      [Environment]::GetFolderPath('Programs')
+      [Environment]::GetFolderPath('CommonPrograms')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) } |
+        Sort-Object -Unique
 
-$found = @(foreach ($place in $places) {
-  Get-ChildItem -LiteralPath $place -Filter '*.lnk' -File -Recurse -ErrorAction SilentlyContinue |
-    Where-Object { $_.Name -match 'Arena' } |
-    Select-Object FullName
-})
-if ($found.Count -gt 0) {
-    Write-Output "FOUND: $($found.Count) matching shortcuts."
-    $found | Format-Table -AutoSize -Wrap
-} else {
-    Write-Output 'NOT FOUND: No matching shortcuts found in accessible checked locations.'
+    $found = @(foreach ($place in $places) {
+      Get-ChildItem -LiteralPath $place -Filter '*.lnk' -File -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -match 'Arena' } |
+        Select-Object FullName
+    })
+    if ($found.Count -gt 0) {
+        Write-Output "FOUND: $($found.Count) matching shortcuts."
+        $found | Format-Table -AutoSize -Wrap
+    } else {
+        Write-Output 'NOT FOUND: No matching shortcuts found in accessible checked locations.'
+    }
 }
 ~~~
 
@@ -444,23 +426,23 @@ C:\Users\Public\Desktop\Arena.lnk
 
 </div>
 
-~~~cmd
-explorer "%APPDATA%"
+~~~powershell
+Invoke-Item -LiteralPath $env:APPDATA
 ~~~
 
 <div align="right" dir="rtl">
 
-أو نفّذ من CMD:
+أو نفّذ داخل PowerShell:
 
 </div>
 
-~~~cmd
-explorer "%LOCALAPPDATA%"
+~~~powershell
+Invoke-Item -LiteralPath $env:LOCALAPPDATA
 ~~~
 
 <div align="right" dir="rtl">
 
-**النتيجة المتوقعة:** تفتح نافذة File Explorer (لا يظهر جدول نصي في CMD، وهذا طبيعي). استعرض فقط المجلدات الموجودة التي تخص Arena وحده. اتبع قواعد النسخ الاحتياطي والتنظيف في الخطوة 7. لا تحذف محتويات AppData كاملة، ولا تغيّر مجلدات مستخدمين آخرين دون إذن.
+**النتيجة المتوقعة:** تفتح نافذة File Explorer (لا يظهر جدول نصي في PowerShell، وهذا طبيعي). استعرض فقط المجلدات الموجودة التي تخص Arena وحده. اتبع قواعد النسخ الاحتياطي والتنظيف في الخطوة 7. لا تحذف محتويات AppData كاملة، ولا تغيّر مجلدات مستخدمين آخرين دون إذن.
 
 ## 9. فحص سجل Windows والخدمات
 
@@ -469,26 +451,28 @@ explorer "%LOCALAPPDATA%"
 </div>
 
 ~~~powershell
-$vendorKeys = @(
-  'HKCU:\Software\Rockwell Software'
-  'HKCU:\Software\Rockwell Automation'
-  'HKLM:\SOFTWARE\Rockwell Software'
-  'HKLM:\SOFTWARE\Rockwell Automation'
-  'HKLM:\SOFTWARE\WOW6432Node\Rockwell Software'
-  'HKLM:\SOFTWARE\WOW6432Node\Rockwell Automation'
-)
-$found = @(foreach ($key in $vendorKeys) {
-  if (Test-Path -LiteralPath $key) {
-    Get-ChildItem -LiteralPath $key -ErrorAction SilentlyContinue |
-      Where-Object { $_.PSChildName -match 'Arena' } |
-      Select-Object Name
-  }
-})
-if ($found.Count -gt 0) {
-    Write-Output "FOUND: $($found.Count) candidate registry subkeys."
-    $found | Format-Table -AutoSize -Wrap
-} else {
-    Write-Output 'NOT FOUND: No matching direct subkeys found in accessible checked locations.'
+& {
+    $vendorKeys = @(
+      'HKCU:\Software\Rockwell Software'
+      'HKCU:\Software\Rockwell Automation'
+      'HKLM:\SOFTWARE\Rockwell Software'
+      'HKLM:\SOFTWARE\Rockwell Automation'
+      'HKLM:\SOFTWARE\WOW6432Node\Rockwell Software'
+      'HKLM:\SOFTWARE\WOW6432Node\Rockwell Automation'
+    )
+    $found = @(foreach ($key in $vendorKeys) {
+      if (Test-Path -LiteralPath $key) {
+        Get-ChildItem -LiteralPath $key -ErrorAction SilentlyContinue |
+          Where-Object { $_.PSChildName -match 'Arena' } |
+          Select-Object Name
+      }
+    })
+    if ($found.Count -gt 0) {
+        Write-Output "FOUND: $($found.Count) candidate registry subkeys."
+        $found | Format-Table -AutoSize -Wrap
+    } else {
+        Write-Output 'NOT FOUND: No matching direct subkeys found in accessible checked locations.'
+    }
 }
 ~~~
 
@@ -514,18 +498,20 @@ HKEY_CURRENT_USER\Software\Rockwell Software\Arena
 </div>
 
 ~~~powershell
-try {
-    $services = @(Get-CimInstance Win32_Service -ErrorAction Stop |
-      Where-Object {
-        $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|FLEXnet|Sentinel|CodeMeter' -or
-        $_.PathName -match 'Rockwell'
-      })
-    if ($services.Count -gt 0) {
-        Write-Output "FOUND: $($services.Count) matching service entries."
-        $services | Select-Object Name, DisplayName, State, PathName |
-          Format-Table -AutoSize -Wrap
-    } else { Write-Output 'NOT FOUND: No matching services found.' }
-} catch { Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)" }
+& {
+    try {
+        $services = @(Get-CimInstance Win32_Service -ErrorAction Stop |
+          Where-Object {
+            $_.DisplayName -match 'Arena|FactoryTalk|Rockwell|FLEXnet|Sentinel|CodeMeter' -or
+            $_.PathName -match 'Rockwell'
+          })
+        if ($services.Count -gt 0) {
+            Write-Output "FOUND: $($services.Count) matching service entries."
+            $services | Select-Object Name, DisplayName, State, PathName |
+              Format-Table -AutoSize -Wrap
+        } else { Write-Output 'NOT FOUND: No matching services found.' }
+    } catch { Write-Warning "CHECK INCOMPLETE: $($_.Exception.Message)" }
+}
 ~~~
 
 <div align="right" dir="rtl">
@@ -552,19 +538,21 @@ Name                 DisplayName                State
 </div>
 
 ~~~powershell
-$keys = @(
-  'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
-  'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
-)
-$arena = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
-  Where-Object { $_.DisplayName -match 'Arena' })
-if ($arena.Count -eq 0) {
-    Write-Output 'NOT FOUND: No matching Arena entries returned from accessible registry paths.'
-} else {
-    Write-Output "FOUND: $($arena.Count) matching Arena entries remain." 
-    $arena | Select-Object DisplayName, DisplayVersion, Publisher | Format-Table -AutoSize -Wrap
+& {
+    $keys = @(
+      'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*'
+      'HKCU:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*'
+    )
+    $arena = @(Get-ItemProperty -Path $keys -ErrorAction SilentlyContinue |
+      Where-Object { $_.DisplayName -match 'Arena' })
+    if ($arena.Count -eq 0) {
+        Write-Output 'NOT FOUND: No matching Arena entries returned from accessible registry paths.'
+    } else {
+        Write-Output "FOUND: $($arena.Count) matching Arena entries remain." 
+        $arena | Select-Object DisplayName, DisplayVersion, Publisher | Format-Table -AutoSize -Wrap
+    }
 }
 ~~~
 
@@ -587,11 +575,13 @@ NOT FOUND: No matching Arena entries returned from accessible registry paths.
 </div>
 
 ~~~powershell
-$exe = @(Get-Command Arena.exe -CommandType Application -All -ErrorAction SilentlyContinue)
-if ($exe.Count -gt 0) {
-    Write-Output "FOUND: $($exe.Count) matching executable paths."
-    $exe | Select-Object -ExpandProperty Path
-} else { Write-Output 'NOT FOUND: Arena.exe not found through PATH lookup.' }
+& {
+    $exe = @(Get-Command Arena.exe -CommandType Application -All -ErrorAction SilentlyContinue)
+    if ($exe.Count -gt 0) {
+        Write-Output "FOUND: $($exe.Count) matching executable paths."
+        $exe | Select-Object -ExpandProperty Path
+    } else { Write-Output 'NOT FOUND: Arena.exe not found through PATH lookup.' }
+}
 ~~~
 
 <div align="right" dir="rtl">
