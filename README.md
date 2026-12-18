@@ -1,7 +1,7 @@
 <div align="center">
 <img src="assets/software-guides-banner.svg" alt="Software Installation Guides" width="100%" />
 <h1><strong>أدلة تحميل البرامج وتثبيتها واستخدامها وإزالتها</strong></h1>
-<p><strong>إعداد:</strong> Talal bin Ibrahim Alsultan &nbsp; | &nbsp; <strong>آخر تحديث:</strong> 17 ديسمبر 2026</p>
+<p><strong>إعداد:</strong> Talal bin Ibrahim Alsultan &nbsp; | &nbsp; <strong>آخر تحديث:</strong> 18 ديسمبر 2026</p>
 <p>دليل عربي عملي لطلاب الجامعة والمهتمين بالمحاكاة والإحصاء والتحليل الكمي وذكاء الأعمال.</p>
 </div>
 
@@ -16,8 +16,8 @@
 | البرنامج | محتويات الدليل | فتح الدليل |
 | :---: | :---: | :---: |
 | **Arena Simulation — التثبيت** | تسجيل حساب Rockwell، تنزيل البرنامج، الصور، التثبيت، Visual C++، الترخيص، معالجة الأعطال | **[دليل التثبيت](guides/Arena/README.md)** |
-| **Arena Simulation — الاستخدام** | شرح واجهة Arena 17، ثم تطبيق مركز الاتصال Aly وBander خطوة بخطوة مع صور الإعداد والنموذج ونتائج تشغيل 100 مكالمة | **[دليل الاستخدام](guides/Arena/USAGE.md)** |
-| **Arena Simulation — الإزالة** | إلغاء التثبيت، مراجعة الترخيص والمكونات، تنظيف البقايا، 12 أمر فحص وملف PowerShell للقراءة فقط | **[دليل الإزالة الكاملة](guides/Arena/UNINSTALL.md)** |
+| **Arena Simulation — الاستخدام** | شرح واجهة Arena 17، أساسيات Chapter 3، وحدات بناء النماذج والرسوم والإحصاءات، مقارنة السيناريوهات المتسلسلة والمتوازية، وتطبيق مركز الاتصال Aly وBander بنتائج تشغيل 100 مكالمة | **[دليل الاستخدام](guides/Arena/USAGE.md)** |
+| **Arena Simulation — الإزالة** | تجربة إزالة Arena 17، تشخيص خطأ 1603، إزالة تفاعلية، مراجعة المكونات وتنظيف البقايا، الفحص النهائي وملف PowerShell للقراءة فقط | **[دليل الإزالة الكاملة](guides/Arena/UNINSTALL.md)** |
 | **IBM SPSS Statistics** | التحميل والتفعيل، صور واجهة البرنامج، الارتباط، الانحدار البسيط والمتعدد، وANOVA | **[دليل SPSS](guides/SPSS/README.md)** |
 | **Excel QM / QM for Windows** | الفرق بين البرنامجين، التحميل من Pearson، الإضافة إلى Excel، أمثلة مسائل كمية | **[دليل Excel QM](guides/Excel-QM/README.md)** |
 | **Power BI Desktop** | تحميل البرنامج، استيراد Excel، Power Query وDAX، إنشاء التقارير | **[دليل Power BI Desktop](guides/Power-BI-Desktop/README.md)** |
