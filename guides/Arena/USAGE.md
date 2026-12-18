@@ -5,7 +5,7 @@
 **آخر تحديث:** 18 ديسمبر 2026  
 **الإصدار المستهدف:** Arena Simulation 17.
 
-> هذا **دليل استخدام** مستقل عن [دليل تحميل وتثبيت Arena](https://github.com/talalalsultan246-cell/Arena-Simulation-Arabic-Guide/blob/main/guides/Arena/README.md).
+> هذا **دليل استخدام** مستقل عن [دليل تحميل وتثبيت Arena](https://github.com/TalalAlSultan/Arena-Simulation-Arabic-Guide/blob/main/guides/Arena/README.md).
 
 في محاضرة يوم الأحد **25 أكتوبر 2026**، استعرض **الأستاذ الدكتور محمود الشربيني مشكوراً** واجهات Arena الأساسية وبعض طرق إنشاء نموذج أولي. يربط هذا الدليل بين واجهة **Arena Simulation 17** وبين مثال **Call Center Problem** الوارد في **Chapter 2: Simulation Examples = الفصل الثاني: أمثلة المحاكاة**.
 
@@ -453,7 +453,7 @@ Calls Arrive → Technical Support → Calls Completed
 
 ### 🎬 فيديو تشغيل النموذج
 
-[▶ مشاهدة تسجيل تشغيل Arena والانتقال إلى التقرير (15 ثانية)](https://github.com/talalalsultan246-cell/Arena-Simulation-Arabic-Guide/blob/main/guides/Arena/videos/Arena_Call_Center_Run_Slow.mp4)
+[▶ مشاهدة تسجيل تشغيل Arena والانتقال إلى التقرير (15 ثانية)](https://github.com/TalalAlSultan/Arena-Simulation-Arabic-Guide/blob/main/guides/Arena/videos/Arena_Call_Center_Run_Slow.mp4)
 
 إذا لم يعرض GitHub الفيديو في الصفحة، اضغط `View raw` لتشغيل الملف مباشرة.
 
@@ -570,6 +570,6 @@ flowchart LR
 *Applied Information System • Data Science • Decision Sciences*  
 King Saud University
 
-[GitHub Profile](https://github.com/talalalsultan246-cell)
+[GitHub Profile](https://github.com/TalalAlSultan)
 
 </div>
